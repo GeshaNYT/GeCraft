@@ -157,7 +157,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             getWindow().setSustainedPerformanceMode(PREF_SUSTAINED_PERFORMANCE);
 
         ingameControlsEditorArrayAdapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_customcontrol));
+                R.layout.item_ingame_menu, getResources().getStringArray(R.array.menu_customcontrol));
         ingameControlsEditorListener = (parent, view, position, id) -> {
             switch(position) {
                 case 0: mControlLayout.addControlButton(new ControlData("New")); break;
