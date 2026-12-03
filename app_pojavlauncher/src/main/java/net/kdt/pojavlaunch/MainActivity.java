@@ -260,7 +260,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
 
             // Menu
             gameActionArrayAdapter = new ArrayAdapter<>(this,
-                    android.R.layout.simple_list_item_1, getResources().getStringArray(R.array.menu_ingame));
+                    R.layout.item_ingame_menu, getResources().getStringArray(R.array.menu_ingame));
             gameActionClickListener = (parent, view, position, id) -> {
                 switch(position) {
                     case 0: dialogForceClose(MainActivity.this); break;
@@ -312,6 +312,21 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             }
         } catch (Throwable th) {
             Tools.showError(this, th);
+        }
+        // Migrate only the untouched stock joystick layout. Custom control maps are left alone.
+        if (minecraftProfile.controlFile == null && mControlLayout.getLayout() != null
+                && mControlLayout.getLayout().mJoystickDataList != null) {
+            boolean defaultJoystickAdjusted = false;
+            for (ControlJoystickData joystick : mControlLayout.getLayout().mJoystickDataList) {
+                if ("Hi There (this is a joystick why is this here, hello?)".equals(joystick.name)
+                        && joystick.dynamicY != null && joystick.dynamicY.contains("px(5.0)")) {
+                    joystick.dynamicY = joystick.dynamicY.replace("px(5.0)", "px(45.6)");
+                    defaultJoystickAdjusted = true;
+                }
+            }
+            if (defaultJoystickAdjusted) {
+                mControlLayout.save(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+            }
         }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         mControlLayout.toggleControlVisible();
