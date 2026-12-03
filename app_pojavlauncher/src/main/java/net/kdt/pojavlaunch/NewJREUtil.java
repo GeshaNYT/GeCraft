@@ -114,11 +114,14 @@ public class NewJREUtil {
         // If it isn't InternalRuntime then it wasn't in the apk in the first place!
         if (selectedRankedRuntime.value instanceof InternalRuntime)
             if (!checkInternalRuntime(assetManager, (InternalRuntime) selectedRankedRuntime.value)) {
-                if (nearestInstalledRuntime == null) // If this was non-null then it would be a valid runtime and we can leave it be
+                // An installed runtime can still be too old (for example Java 8
+                // is installed while Minecraft 1.17 requires Java 16).
+                if (nearestInstalledRuntime == null
+                        || ((Runtime) nearestInstalledRuntime.value).javaVersion < gameRequiredVersion) {
                     // Download the nearest supported runtime, not the game's exact
-                    // requested major version (for example MC 1.17 asks for Java 16,
-                    // while Java 17 is the supported compatible runtime).
+                    // requested major version (Minecraft 1.17 uses Java 17 for Java 16).
                     tryDownloadRuntime(activity, ((InternalRuntime) selectedRankedRuntime.value).majorVersion);
+                }
                 // This means the internal runtime didn't extract so let's use installed instead
                 // This also refreshes it so after the runtime download, it can find the new runtime
                 selectedRankedRuntime = getNearestInstalledRuntime(gameRequiredVersion);
