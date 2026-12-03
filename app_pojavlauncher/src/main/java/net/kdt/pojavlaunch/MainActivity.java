@@ -328,33 +328,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 mControlLayout.save(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
             }
         }
-        // Update only the two requested stock buttons. Keep every other control in place
-        // so the existing diamond layout is preserved; custom layouts are never touched.
-        if (minecraftProfile.controlFile == null && mControlLayout.getLayout() != null
-                && mControlLayout.getLayout().mControlDataList != null) {
-            boolean defaultButtonsAdjusted = false;
-            List<ControlData> controls = mControlLayout.getLayout().mControlDataList;
-            for (int i = controls.size() - 1; i >= 0; i--) {
-                ControlData control = controls.get(i);
-                String name = control.name == null ? "" : control.name.replace("\n", " ");
-                if ("Back".equals(name) || "Exit Menu".equals(name)) {
-                    // The menu already closes when the player taps outside it.
-                    controls.remove(i);
-                    defaultButtonsAdjusted = true;
-                } else if ("Jump".equals(name) && control.dynamicY != null
-                        && control.dynamicY.contains("px(112.0)")) {
-                    control.dynamicY = control.dynamicY.replace("px(112.0)", "px(88.0)");
-                    defaultButtonsAdjusted = true;
-                } else if ("Middle Click".equals(name) && control.dynamicY != null
-                        && control.dynamicY.contains("px(32.0)")) {
-                    control.dynamicY = control.dynamicY.replace("px(32.0)", "px(16.0)");
-                    defaultButtonsAdjusted = true;
-                }
-            }
-            if (defaultButtonsAdjusted) {
-                mControlLayout.save(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
-            }
-        }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         mControlLayout.toggleControlVisible();
     }
