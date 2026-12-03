@@ -336,7 +336,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             List<ControlData> controls = mControlLayout.getLayout().mControlDataList;
             for (int i = controls.size() - 1; i >= 0; i--) {
                 ControlData control = controls.get(i);
-                String name = control.name == null ? "" : control.name.replace("\\n", " ");
+                String name = control.name == null ? "" : control.name.replace("\n", " ");
                 if ("Back".equals(name) || "Exit Menu".equals(name)) {
                     // The menu already closes when the player taps outside it.
                     controls.remove(i);
