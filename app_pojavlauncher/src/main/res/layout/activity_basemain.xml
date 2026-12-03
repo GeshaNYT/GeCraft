@@ -95,9 +95,13 @@
 		android:layout_width="200dp"
 		android:layout_height="match_parent"
 		android:layout_gravity="right"
-		android:background="?attr/colorBackgroundFloating"
-		android:fitsSystemWindows="false"
-		android:id="@+id/main_navigation_view"/>
+		android:background="@color/background_app"
+        android:divider="@color/background_overlay"
+        android:dividerHeight="1dp"
+        android:listSelector="@drawable/gecraft_menu_item_selector"
+        android:cacheColorHint="@color/background_app"
+        android:fitsSystemWindows="false"
+        android:id="@+id/main_navigation_view"/>
 
 </androidx.drawerlayout.widget.DrawerLayout>
 
