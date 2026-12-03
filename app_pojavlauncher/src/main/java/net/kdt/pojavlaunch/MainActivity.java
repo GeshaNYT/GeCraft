@@ -339,7 +339,7 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             String lowerRow = "1 * ${screen_height} - ${height} - (px(32.0) / 100.0 * ${preferred_scale})";
             String upperRow = "1 * ${screen_height} - ${height} - (px(112.0) / 100.0 * ${preferred_scale})";
             for (ControlData control : mControlLayout.getLayout().mControlDataList) {
-                String name = control.name == null ? "" : control.name.replace("\\n", " ");
+                String name = control.name == null ? "" : control.name.replace("\n", " ");
                 if ("Jump".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 3.3")) {
                     control.dynamicX = leftColumn;
                     control.dynamicY = upperRow;
