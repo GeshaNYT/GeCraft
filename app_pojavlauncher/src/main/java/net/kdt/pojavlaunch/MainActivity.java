@@ -328,6 +328,43 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 mControlLayout.save(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
             }
         }
+        // Keep the stock touch controls tidy on existing installs as well as fresh installs.
+        // Custom control maps are intentionally not modified.
+        if (minecraftProfile.controlFile == null && mControlLayout.getLayout() != null
+                && mControlLayout.getLayout().mControlDataList != null) {
+            boolean defaultButtonsAdjusted = false;
+            String rightColumn = "1 * ${screen_width} - ${width} - (px(18.0) / 100.0 * ${preferred_scale}) - ${margin}";
+            String middleColumn = "1 * ${screen_width} - (${width} * 2) - (px(36.0) / 100.0 * ${preferred_scale}) - ${margin}";
+            String leftColumn = "1 * ${screen_width} - (${width} * 3) - (px(54.0) / 100.0 * ${preferred_scale}) - ${margin}";
+            String lowerRow = "1 * ${screen_height} - ${height} - (px(32.0) / 100.0 * ${preferred_scale})";
+            String upperRow = "1 * ${screen_height} - ${height} - (px(112.0) / 100.0 * ${preferred_scale})";
+            for (ControlData control : mControlLayout.getLayout().mControlDataList) {
+                String name = control.name == null ? "" : control.name.replace("\\n", " ");
+                if ("Jump".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 3.3")) {
+                    control.dynamicX = leftColumn;
+                    control.dynamicY = upperRow;
+                    defaultButtonsAdjusted = true;
+                } else if ("Left Click".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 2.60")) {
+                    control.dynamicX = leftColumn;
+                    control.dynamicY = lowerRow;
+                    defaultButtonsAdjusted = true;
+                } else if ("Right Click".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 1.60")) {
+                    control.dynamicX = middleColumn;
+                    control.dynamicY = lowerRow;
+                    defaultButtonsAdjusted = true;
+                } else if ("Middle Click".equals(name) && control.dynamicY != null && control.dynamicY.contains("px(105.6)")) {
+                    control.dynamicX = rightColumn;
+                    control.dynamicY = lowerRow;
+                    defaultButtonsAdjusted = true;
+                } else if ("Exit Menu".equals(name)) {
+                    control.name = "Back";
+                    defaultButtonsAdjusted = true;
+                }
+            }
+            if (defaultButtonsAdjusted) {
+                mControlLayout.save(LauncherPreferences.PREF_DEFAULTCTRL_PATH);
+            }
+        }
         mDrawerPullButton.setVisibility(mControlLayout.hasMenuButton() ? View.GONE : View.VISIBLE);
         mControlLayout.toggleControlVisible();
     }
