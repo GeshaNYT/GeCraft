@@ -338,9 +338,14 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
             String leftColumn = "1 * ${screen_width} - (${width} * 3) - (px(54.0) / 100.0 * ${preferred_scale}) - ${margin}";
             String lowerRow = "1 * ${screen_height} - ${height} - (px(32.0) / 100.0 * ${preferred_scale})";
             String upperRow = "1 * ${screen_height} - ${height} - (px(112.0) / 100.0 * ${preferred_scale})";
-            for (ControlData control : mControlLayout.getLayout().mControlDataList) {
+            for (int i = mControlLayout.getLayout().mControlDataList.size() - 1; i >= 0; i--) {
+                ControlData control = mControlLayout.getLayout().mControlDataList.get(i);
                 String name = control.name == null ? "" : control.name.replace("\n", " ");
-                if ("Jump".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 3.3")) {
+                if ("Back".equals(name) || "Exit Menu".equals(name)) {
+                    // Tapping outside the menu already dismisses it, so this Escape button is redundant.
+                    mControlLayout.getLayout().mControlDataList.remove(i);
+                    defaultButtonsAdjusted = true;
+                } else if ("Jump".equals(name) && control.dynamicX != null && control.dynamicX.contains("* 3.3")) {
                     control.dynamicX = leftColumn;
                     control.dynamicY = upperRow;
                     defaultButtonsAdjusted = true;
@@ -355,9 +360,6 @@ public class MainActivity extends BaseActivity implements ControlButtonMenuListe
                 } else if ("Middle Click".equals(name) && control.dynamicY != null && control.dynamicY.contains("px(105.6)")) {
                     control.dynamicX = rightColumn;
                     control.dynamicY = lowerRow;
-                    defaultButtonsAdjusted = true;
-                } else if ("Exit Menu".equals(name)) {
-                    control.name = "Back";
                     defaultButtonsAdjusted = true;
                 }
             }
