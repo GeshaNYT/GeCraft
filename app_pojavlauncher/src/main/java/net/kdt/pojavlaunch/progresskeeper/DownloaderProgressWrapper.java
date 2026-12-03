@@ -26,15 +26,16 @@ public class DownloaderProgressWrapper implements Tools.DownloaderFeedback {
         if(extraString != null)  {
             va = new Object[3];
             va[0] = extraString;
-            va[1] = curr/BYTE_TO_MB;
-            va[2] = max/BYTE_TO_MB;
+            va[1] = curr/(double)BYTE_TO_MB;
+            va[2] = max/(double)BYTE_TO_MB;
         }
         else {
             va = new Object[2];
-            va[0] = curr/BYTE_TO_MB;
-            va[1] = max/BYTE_TO_MB;
+            va[0] = curr/(double)BYTE_TO_MB;
+            va[1] = max/(double)BYTE_TO_MB;
         }
         // the allocations are fine because thats how java implements variadic arguments in bytecode: an array of whatever
-        ProgressKeeper.submitProgress(mProgressRecord, (int) Math.max((float)curr/max*100,0), mProgressString, va);
+        int percent = max > 0 ? (int) Math.max(0, Math.min(100, (curr * 100.0d) / max)) : 0;
+        ProgressKeeper.submitProgress(mProgressRecord, percent, mProgressString, va);
     }
 }
