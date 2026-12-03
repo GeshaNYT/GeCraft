@@ -225,8 +225,14 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
                 finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
                 return null;
             }
-            downloadRuntime.downloadRuntime(this);
-            selectedRuntime = MultiRTUtils.forceReread(downloadRuntime.name);
+            try {
+                downloadRuntime.downloadRuntime(this);
+                selectedRuntime = MultiRTUtils.forceReread(downloadRuntime.name);
+            } catch (Throwable error) {
+                finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion)
+                        + "\\n" + error.getMessage());
+                return null;
+            }
         }
         if (selectedRuntime.javaVersion < javaVersion) {
             finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
