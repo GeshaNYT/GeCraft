@@ -8,7 +8,7 @@
         android:id="@+id/top_log_view"
         android:layout_width="match_parent"
         android:layout_height="70dp"
-        android:background="#555555"
+        android:background="@color/background_status_bar"
         app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
@@ -18,6 +18,7 @@
         android:paddingHorizontal="25dp"
         android:text="@string/log_view_label_log_output"
         android:textAppearance="?android:attr/textAppearanceMedium"
+        android:textColor="@color/primary_text"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintStart_toStartOf="@+id/top_log_view"
         app:layout_constraintTop_toTopOf="parent" />
@@ -49,7 +50,9 @@
         android:layout_width="70dp"
         android:layout_height="70dp"
         android:scaleType="centerCrop"
-        android:src="@android:drawable/ic_delete"
+        android:src="@drawable/ic_gecraft_close"
+        android:tint="@color/primary_text"
+        android:background="@drawable/gecraft_menu_item_selector"
         app:layout_constraintBottom_toBottomOf="@+id/top_log_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
@@ -59,7 +62,7 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:alpha="0.8"
-        android:background="#000000"
+        android:background="@color/background_app"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/top_log_view">
 
@@ -67,6 +70,8 @@
             android:id="@+id/content_log_view"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:textColor="@color/primary_text"
+            android:padding="12dp"
             android:textIsSelectable="true"/>
 
     </com.kdt.DefocusableScrollView>
