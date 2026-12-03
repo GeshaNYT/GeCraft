@@ -46,10 +46,13 @@ public class TextProgressBar extends ProgressBar {
     protected synchronized void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         mTextPaint.setTextSize((float) ((getHeight()- getPaddingBottom() - getPaddingTop()) * 0.55));
-        int xPos = (int) Math.max(Math.min((getProgress() * getWidth() / getMax()) + mTextPadding, getWidth() - mTextPaint.measureText(mText) - mTextPadding) , mTextPadding);
-        int yPos = (int) ((getHeight() / 2) - ((mTextPaint.descent() + mTextPaint.ascent()) / 2)) ;
+        // Some background tasks report progress without a description.
+        // Always show a percentage instead of leaving an unexplained empty bar.
+        String displayText = mText.isEmpty() ? getProgress() + "%" : mText;
+        int xPos = (int) Math.max(Math.min((getProgress() * getWidth() / getMax()) + mTextPadding, getWidth() - mTextPaint.measureText(displayText) - mTextPadding) , mTextPadding);
+        int yPos = (int) ((getHeight() / 2) - ((mTextPaint.descent() + mTextPaint.ascent()) / 2));
 
-        canvas.drawText(mText, xPos, yPos, mTextPaint);
+        canvas.drawText(displayText, xPos, yPos, mTextPaint);
     }
 
 
