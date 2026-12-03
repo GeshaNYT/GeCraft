@@ -115,7 +115,10 @@ public class NewJREUtil {
         if (selectedRankedRuntime.value instanceof InternalRuntime)
             if (!checkInternalRuntime(assetManager, (InternalRuntime) selectedRankedRuntime.value)) {
                 if (nearestInstalledRuntime == null) // If this was non-null then it would be a valid runtime and we can leave it be
-                    tryDownloadRuntime(activity, gameRequiredVersion);
+                    // Download the nearest supported runtime, not the game's exact
+                    // requested major version (for example MC 1.17 asks for Java 16,
+                    // while Java 17 is the supported compatible runtime).
+                    tryDownloadRuntime(activity, ((InternalRuntime) selectedRankedRuntime.value).majorVersion);
                 // This means the internal runtime didn't extract so let's use installed instead
                 // This also refreshes it so after the runtime download, it can find the new runtime
                 selectedRankedRuntime = getNearestInstalledRuntime(gameRequiredVersion);
