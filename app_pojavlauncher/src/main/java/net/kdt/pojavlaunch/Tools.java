@@ -1534,11 +1534,9 @@ public final class Tools {
     }
 
     public static void installMod(Activity activity, boolean customJavaArgs) {
-        if (MultiRTUtils.getExactJreName(8) == null) {
-            Toast.makeText(activity, R.string.multirt_nojava8rt, Toast.LENGTH_LONG).show();
-            return;
-        }
-
+        // The selected JAR is inspected before launch and the matching installed Java
+        // runtime is chosen automatically. Do not force Java 8 here: modern installers
+        // may require Java 17 or newer, while Java 8 can be installed separately if needed.
         if(!customJavaArgs){ // Launch the intent to get the jar file
             if(!(activity instanceof LauncherActivity))
                 throw new IllegalStateException("Cannot start Mod Installer without LauncherActivity");
