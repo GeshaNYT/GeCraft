@@ -211,7 +211,27 @@ public class JavaGUILauncherActivity extends BaseActivity implements View.OnTouc
             return null;
         }
         Runtime selectedRuntime = MultiRTUtils.forceReread(nearestRuntime);
-        int selectedJavaVersion = Math.max(javaVersion, selectedRuntime.javaVersion);
+        if (selectedRuntime.javaVersion < javaVersion) {
+            // Do not silently run a newer installer on an older Java runtime.
+            // Pick and install the lowest supported Java version that satisfies the JAR.
+            NewJREUtil.ExternalRuntime downloadRuntime = null;
+            for (NewJREUtil.ExternalRuntime candidate : NewJREUtil.ExternalRuntime.values()) {
+                if (candidate.majorVersion >= javaVersion
+                        && (downloadRuntime == null || candidate.majorVersion < downloadRuntime.majorVersion)) {
+                    downloadRuntime = candidate;
+                }
+            }
+            if (downloadRuntime == null) {
+                finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
+                return null;
+            }
+            downloadRuntime.downloadRuntime(this);
+            selectedRuntime = MultiRTUtils.forceReread(downloadRuntime.name);
+        }
+        if (selectedRuntime.javaVersion < javaVersion) {
+            finalErrorDialog(getString(R.string.multirt_nocompatiblert, javaVersion));
+            return null;
+        }
         return selectedRuntime;
     }
 
