@@ -82,6 +82,21 @@
 
 		</net.kdt.pojavlaunch.customcontrols.ControlLayout>
 
+        <Button
+            android:id="@+id/editor_exit_button"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="16dp"
+            android:backgroundTint="@color/ge_accent_violet"
+            android:elevation="24dp"
+            android:minWidth="120dp"
+            android:text="@string/gecraft_editor_done"
+            android:textColor="@color/primary_text"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+
 		<com.kdt.LoggerView
 			android:id="@+id/mainLoggerView"
 			android:layout_width="match_parent"
