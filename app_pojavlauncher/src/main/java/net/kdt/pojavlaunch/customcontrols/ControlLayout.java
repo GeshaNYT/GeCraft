@@ -262,9 +262,25 @@ public class ControlLayout extends FrameLayout {
 		}
 		mModifiable = isModifiable;
 		if(isModifiable){
-			// In edit mode, all controls have to be shown
+			// Show the editable controls, but do not stack menu-only aliases on top
+			// of their in-game counterparts (for example CTRL over SPRINT and
+			// SHIFT over CROUCH). Both variants remain available in their own mode.
 			for(ControlInterface button : getButtonChildren()){
-				button.setVisible(true);
+				ControlData properties = button.getProperties();
+				boolean duplicateModeAlias = false;
+				if (!properties.displayInGame && properties.displayInMenu && mLayout != null
+						&& mLayout.mControlDataList != null) {
+					for (ControlData candidate : mLayout.mControlDataList) {
+						if (candidate != properties && candidate.displayInGame && !candidate.displayInMenu
+								&& properties.dynamicX != null && properties.dynamicY != null
+								&& properties.dynamicX.equals(candidate.dynamicX)
+								&& properties.dynamicY.equals(candidate.dynamicY)) {
+							duplicateModeAlias = true;
+							break;
+						}
+					}
+				}
+				button.setVisible(!duplicateModeAlias);
 			}
 		}
 	}
