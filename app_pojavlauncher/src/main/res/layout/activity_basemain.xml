@@ -91,7 +91,7 @@
             android:backgroundTint="@color/ge_accent_violet"
             android:elevation="24dp"
             android:minWidth="120dp"
-            android:text="@string/gecraft_editor_done"
+            android:text="ГОТОВО"
             android:textColor="@color/primary_text"
             android:textStyle="bold"
             android:visibility="gone" />
