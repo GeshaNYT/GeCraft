@@ -5,53 +5,9 @@ plugins {
 static def getDate() { return new Date().format('yyyyMMdd') }
 
 def getVersionName = {
-    // Get the last version tag, as well as the short head of the last commit
-    String TAG = ""
-    String semVer = "1.1.7"
-    // Used by the fallback for github actions
-    String TAG_PART_COMMIT = ""
-    String TAG_STRING
-
-    try {
-        TAG = providers.exec {
-            commandLine 'git', 'describe', '--tags'
-            ignoreExitValue = true
-        }.getStandardOutput().asText.get()
-    } catch (Exception e) {
-        e.printStackTrace()
-    }
-
-    // Fallback for action builds
-    if (TAG.toString().trim().isEmpty()) {
-        try {
-            TAG_PART_COMMIT = providers.exec {
-                commandLine 'git', 'describe', '--always', '--tags'
-                ignoreExitValue = true
-            }.getStandardOutput().asText.get()
-        } catch (Exception ignored) {
-        }
-    }
-
-
-    if(!TAG.isBlank()){
-        TAG_STRING = TAG
-    }else {
-        if(TAG_PART_COMMIT.isBlank()){
-             //Fallback no repo
-            return ("LOCAL-" + "${getDate()}")
-        }else {
-            // Used by github actions
-            TAG_STRING =  'amethyst-legacy-' + "${getDate()}" + "-" + TAG_PART_COMMIT.toString().trim()
-        }
-
-    }
-
-    def isRelease = project.gradle.startParameter.taskNames.any { it.toLowerCase().contains('release') }
-    if(!isRelease){
-        return TAG_STRING.trim().replace("-g", "-") + "-" + "debug-" + semVer
-    }else {
-        return TAG_STRING.trim().replace("-g", "-") + "-" + "release-" + semVer
-    }
+    // Keep the installed app's version string branded and independent of the
+    // upstream Amethyst/Pojav repository tag.
+    return "1.0-pre2"
 }
 
 def getCFApiKey = {
@@ -103,7 +59,7 @@ android {
         applicationId "net.ge.gecraft"
         minSdkVersion 21
         targetSdkVersion 34
-        versionCode 10000000
+        versionCode 10000001
         versionName getVersionName()
         multiDexEnabled true //important
         resValue 'string', 'curseforge_api_key', getCFApiKey()
@@ -117,6 +73,9 @@ android {
 
     buildTypes {
         debug {
+            // Keep the debug package ID for in-place updates, but do not expose
+            // Android's developer-only "Debug" marker to testers.
+            debuggable false
             applicationIdSuffix '.debug'
             minifyEnabled false
             shrinkResources false
@@ -146,7 +105,7 @@ android {
             // defaultConfig already set
             // multiDexEnabled = true
             // debuggable = true
-            resValue "string", "app_name", "GeCraft Launcher"
+            resValue "string", "app_name", "GeCraft"
             resValue "string", "app_short_name", "GeCraft"
             resValue 'string', 'storageProviderAuthorities', 'net.ge.gecraft.scoped.gamefolder'
             resValue 'string', 'application_package', 'net.ge.gecraft'
