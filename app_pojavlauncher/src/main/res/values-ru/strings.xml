@@ -420,4 +420,12 @@
     <string name="preference_touchcontroller_vibrate_length_title">Длина вибрации сенсорного контроллера</string>
     <string name="preference_touchcontroller_vibrate_length_description">Установите продолжительность вибрации при использовании сенсорного контроллера.</string>
     <string name="gecraft_editor_done">ГОТОВО</string>
+    <string name="progress_task_unpack_runtime">Распаковка Java</string>
+    <string name="progress_task_download_minecraft">Подготовка загрузки Minecraft</string>
+    <string name="progress_task_version_list">Обновление списка версий</string>
+    <string name="progress_task_authenticate">Вход в аккаунт</string>
+    <string name="progress_task_modpack">Установка сборки модов</string>
+    <string name="progress_task_extract_components">Распаковка компонентов игры</string>
+    <string name="progress_task_extract_files">Распаковка файлов</string>
+    <string name="progress_task_generic">Выполнение задачи</string>
 </resources>
