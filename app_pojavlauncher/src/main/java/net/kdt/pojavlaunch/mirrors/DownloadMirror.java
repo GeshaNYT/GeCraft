@@ -37,15 +37,30 @@ public class DownloadMirror {
      */
     public static void downloadFileMirrored(int downloadClass, String urlInput, File outputFile,
                                             @Nullable byte[] buffer, Tools.DownloaderFeedback monitor) throws IOException {
+        String primaryUrl = getMirrorMapping(downloadClass, urlInput);
         try {
-            DownloadUtils.downloadFileMonitored(getMirrorMapping(downloadClass, urlInput),
-                    outputFile, buffer, monitor);
+            DownloadUtils.downloadFileMonitored(primaryUrl, outputFile, buffer, monitor);
             return;
-        }catch (FileNotFoundException e) {
-            Log.w("DownloadMirror", "Cannot find the file on the mirror", e);
-            Log.i("DownloadMirror", "Falling back to default source");
+        } catch (IOException primaryError) {
+            if (downloadClass != DOWNLOAD_CLASS_ASSETS) {
+                throw primaryError;
+            }
+
+            // Asset CDN requests can fail temporarily on mobile networks. Try the
+            // other supported asset endpoint before failing the whole installation.
+            String mirrorUrl = getMirrorMapping(DOWNLOAD_CLASS_ASSETS, urlInput);
+            String fallbackUrl = primaryUrl.equals(urlInput) ? mirrorUrl : urlInput;
+            if (fallbackUrl.equals(primaryUrl)) throw primaryError;
+
+            Log.w("DownloadMirror", "Asset download failed; retrying through alternate source", primaryError);
+            try {
+                DownloadUtils.downloadFileMonitored(fallbackUrl, outputFile, buffer, monitor);
+                return;
+            } catch (IOException fallbackError) {
+                fallbackError.addSuppressed(primaryError);
+                throw fallbackError;
+            }
         }
-        DownloadUtils.downloadFileMonitored(urlInput, outputFile, buffer, monitor);
     }
 
     /**
