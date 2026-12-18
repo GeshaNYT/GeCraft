@@ -125,6 +125,10 @@ public class ControlLayout extends FrameLayout {
 		setModified(sanitizedModified);
 		mButtons = null;
 		getButtonChildren(); // Force refresh
+		// The editor activity enables edit mode before loading the JSON layout.
+		// Re-apply mode-alias filtering after the controls have actually been added,
+		// otherwise CTRL/SHIFT aliases overlap the in-game SPRINT/CROUCH buttons.
+		if (mModifiable) setModifiable(true);
 	} // loadLayout
 
 	//CONTROL BUTTON
