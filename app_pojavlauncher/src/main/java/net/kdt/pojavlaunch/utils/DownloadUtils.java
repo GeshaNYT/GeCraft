@@ -73,26 +73,61 @@ public class DownloadUtils {
     public static void downloadFileMonitored(String urlInput, File outputFile, @Nullable byte[] buffer,
                                              Tools.DownloaderFeedback monitor) throws IOException {
         FileUtils.ensureParentDirectory(outputFile);
-
+        long offset = outputFile.isFile() ? outputFile.length() : 0L;
         HttpURLConnection conn = (HttpURLConnection) new URL(urlInput).openConnection();
         conn.setConnectTimeout(TIME_OUT);
         conn.setReadTimeout(TIME_OUT);
-        InputStream readStr = conn.getInputStream();
-        try (FileOutputStream fos = new FileOutputStream(outputFile)) {
-            int current;
-            int overall = 0;
-            int length = conn.getContentLength();
+        conn.setRequestProperty("User-Agent", USER_AGENT);
+        if (offset > 0) conn.setRequestProperty("Range", "bytes=" + offset + "-");
+
+        try {
+            int response = conn.getResponseCode();
+            // A server may ignore Range. In that case restart cleanly instead of
+            // appending a complete response to a partial archive.
+            if (offset > 0 && response == HttpURLConnection.HTTP_OK) {
+                offset = 0;
+            } else if (offset > 0 && response != HttpURLConnection.HTTP_PARTIAL) {
+                throw new IOException("Server refused download resume (HTTP " + response + ")");
+            } else if (offset == 0 && response != HttpURLConnection.HTTP_OK) {
+                throw new IOException("Server returned HTTP " + response + ": " + conn.getResponseMessage());
+            }
+
+            long expectedLength = -1L;
+            String contentRange = conn.getHeaderField("Content-Range");
+            if (contentRange != null) {
+                int slash = contentRange.lastIndexOf('/');
+                if (slash >= 0) {
+                    try { expectedLength = Long.parseLong(contentRange.substring(slash + 1)); }
+                    catch (NumberFormatException ignored) {}
+                }
+            }
+            if (expectedLength < 0 && conn.getContentLengthLong() >= 0) {
+                expectedLength = offset + conn.getContentLengthLong();
+            }
 
             if (buffer == null) buffer = new byte[65535];
-
-            while ((current = readStr.read(buffer)) != -1) {
-                overall += current;
-                fos.write(buffer, 0, current);
-                monitor.updateProgress(overall, length);
+            long written = offset;
+            try (InputStream input = conn.getInputStream();
+                 RandomAccessFile output = new RandomAccessFile(outputFile, "rw")) {
+                if (offset == 0) output.setLength(0);
+                output.seek(offset);
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, count);
+                    written += count;
+                    monitor.updateProgress((int) Math.min(Integer.MAX_VALUE, written),
+                            expectedLength < 0 ? -1 : (int) Math.min(Integer.MAX_VALUE, expectedLength));
+                }
+                output.getFD().sync();
             }
-            conn.disconnect();
+            if (expectedLength >= 0 && written != expectedLength) {
+                throw new IOException("Incomplete download: received " + written + " of " + expectedLength + " bytes");
+            }
         } catch (IOException e) {
+            // Keep the partial file: a later attempt can continue with an HTTP Range request.
             throw new IOException("Unable to download from " + urlInput, e);
+        } finally {
+            conn.disconnect();
         }
     }
 
