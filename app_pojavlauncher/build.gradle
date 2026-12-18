@@ -7,7 +7,7 @@ static def getDate() { return new Date().format('yyyyMMdd') }
 def getVersionName = {
     // Keep the installed app's version string branded and independent of the
     // upstream Amethyst/Pojav repository tag.
-    return "1.0-pre2"
+    return "1.0-pre1"
 }
 
 def getCFApiKey = {
