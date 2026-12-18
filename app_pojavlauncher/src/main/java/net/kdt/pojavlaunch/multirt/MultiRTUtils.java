@@ -95,7 +95,12 @@ public class MultiRTUtils {
         runtimeInputStream.close();
         unpack200(nativeLibDir,RUNTIME_FOLDER + "/" + name);
         ProgressLayout.clearProgress(ProgressLayout.UNPACK_RUNTIME);
-        read(name);
+        // A runtime directory may have been scanned before extraction began.
+        // Drop that cached "Java 0" placeholder and parse the newly installed release file.
+        Runtime installed = forceReread(name);
+        if (installed.versionString == null || installed.javaVersion <= 0) {
+            throw new IOException("Installed Java runtime is incomplete: " + name);
+        }
     }
 
     public static void postPrepare(String name) throws IOException {
