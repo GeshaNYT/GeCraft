@@ -517,4 +517,12 @@
     <string name="angelica_found_sfpew_notice">Angelica mod found, Simple FPE Wrapper not needed</string>
     <string name="use_angle_checkbox">Use ANGLE (might help FPS)</string>
 
+    <string name="progress_task_unpack_runtime">Unpacking Java runtime</string>
+    <string name="progress_task_download_minecraft">Preparing Minecraft download</string>
+    <string name="progress_task_version_list">Updating version list</string>
+    <string name="progress_task_authenticate">Signing in</string>
+    <string name="progress_task_modpack">Installing modpack</string>
+    <string name="progress_task_extract_components">Extracting game components</string>
+    <string name="progress_task_extract_files">Extracting files</string>
+    <string name="progress_task_generic">Working</string>
 </resources>
