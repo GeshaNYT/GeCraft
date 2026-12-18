@@ -202,13 +202,22 @@ public class NewJREUtil {
                     monitor
             );
             String jreName = "External-" + javaVersion;
-            MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
-            MultiRTUtils.postPrepare(jreName);
-            Runtime installed = MultiRTUtils.forceReread(jreName);
-            if (installed.versionString == null || installed.javaVersion < javaVersion) {
-                throw new IOException("Downloaded Java runtime did not pass installation validation: " + jreName);
+            try {
+                MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
+                MultiRTUtils.postPrepare(jreName);
+                Runtime installed = MultiRTUtils.forceReread(jreName);
+                if (installed.versionString == null || installed.javaVersion < javaVersion) {
+                    throw new IOException("Downloaded Java runtime did not pass installation validation: " + jreName);
+                }
+                if (!outputFile.delete()) Log.w("NewJREAuto", "Could not remove cached runtime archive " + outputFile);
+            } catch (IOException installError) {
+                // The network transfer completed, but the archive could not be installed.
+                // Do not mistake this bad archive for a complete resumable download next time.
+                if (outputFile.exists() && !outputFile.delete()) {
+                    Log.w("NewJREAuto", "Could not remove invalid runtime archive " + outputFile);
+                }
+                throw installError;
             }
-            if (!outputFile.delete()) Log.w("NewJREAuto", "Could not remove cached runtime archive " + outputFile);
         } catch (IOException e) {
             throw new RuntimeException("Failed to download or install Java "+javaVersion+" for "+arch, e);
         }
