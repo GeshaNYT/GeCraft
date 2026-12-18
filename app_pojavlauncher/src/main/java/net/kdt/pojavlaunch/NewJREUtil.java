@@ -112,7 +112,7 @@ public class NewJREUtil {
 
         // Check if the selected runtime actually exists in the APK, else download it
         // If it isn't InternalRuntime then it wasn't in the apk in the first place!
-        if (selectedRankedRuntime.value instanceof InternalRuntime)
+        if (selectedRankedRuntime != null && selectedRankedRuntime.value instanceof InternalRuntime)
             if (!checkInternalRuntime(assetManager, (InternalRuntime) selectedRankedRuntime.value)) {
                 // An installed runtime can still be too old (for example Java 8
                 // is installed while Minecraft 1.17 requires Java 16).
@@ -204,9 +204,13 @@ public class NewJREUtil {
             String jreName = "External-" + javaVersion;
             MultiRTUtils.installRuntimeNamed(NATIVE_LIB_DIR, new FileInputStream(outputFile), jreName);
             MultiRTUtils.postPrepare(jreName);
-            outputFile.delete();
+            Runtime installed = MultiRTUtils.forceReread(jreName);
+            if (installed.versionString == null || installed.javaVersion < javaVersion) {
+                throw new IOException("Downloaded Java runtime did not pass installation validation: " + jreName);
+            }
+            if (!outputFile.delete()) Log.w("NewJREAuto", "Could not remove cached runtime archive " + outputFile);
         } catch (IOException e) {
-            throw new RuntimeException("Failed to download Java "+javaVersion+" for "+arch, e);
+            throw new RuntimeException("Failed to download or install Java "+javaVersion+" for "+arch, e);
         }
     }
 
