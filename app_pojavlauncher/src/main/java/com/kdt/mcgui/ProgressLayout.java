@@ -125,6 +125,17 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
         });
     }
 
+    private int getFallbackProgressLabel(String progressKey) {
+        if (UNPACK_RUNTIME.equals(progressKey)) return R.string.progress_task_unpack_runtime;
+        if (DOWNLOAD_MINECRAFT.equals(progressKey)) return R.string.progress_task_download_minecraft;
+        if (DOWNLOAD_VERSION_LIST.equals(progressKey)) return R.string.progress_task_version_list;
+        if (AUTHENTICATE_MICROSOFT.equals(progressKey)) return R.string.progress_task_authenticate;
+        if (INSTALL_MODPACK.equals(progressKey)) return R.string.progress_task_modpack;
+        if (EXTRACT_COMPONENTS.equals(progressKey)) return R.string.progress_task_extract_components;
+        if (EXTRACT_SINGLE_FILES.equals(progressKey)) return R.string.progress_task_extract_files;
+        return R.string.progress_task_generic;
+    }
+
     class LayoutProgressListener implements ProgressListener {
         final String progressKey;
         final TextProgressBar textView;
@@ -151,7 +162,7 @@ public class ProgressLayout extends ConstraintLayout implements View.OnClickList
                 textView.setProgress(progress);
                 if(resid != -1) textView.setText(getContext().getString(resid, va));
                 else if(va.length > 0 && va[0] != null)textView.setText((String)va[0]);
-                else textView.setText("");
+                else textView.setText(getContext().getString(getFallbackProgressLabel(progressKey)) + " · " + progress + "%");
             });
         }
 
